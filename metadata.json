@@ -1,0 +1,6 @@
+{
+  "name": "XO · Bindi Edition",
+  "description": "Multiplayer Tic-Tac-Toe played on a forehead with real-time sticker reactions, custom themes, and result memes.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
