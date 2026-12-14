@@ -5,6 +5,8 @@ import {
   type MemeCategory,
 } from "@/lib/memes";
 
+export const dynamic = "force-dynamic";
+
 export async function GET(req: NextRequest) {
   const rawCategory = req.nextUrl.searchParams.get("category")?.trim().toLowerCase();
   const category =
