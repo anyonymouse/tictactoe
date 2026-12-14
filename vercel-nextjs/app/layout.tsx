@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Permanent_Marker, Plus_Jakarta_Sans } from "next/font/google";
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { Analytics } from "@vercel/analytics/next";
 import { ThemePicker } from "@/components/ThemePicker";
 import { DEFAULT_THEME_ID } from "@/config/themes";
 import { THEME_KEY, redis } from "@/lib/redis";
@@ -62,6 +63,7 @@ export default async function RootLayout({
           </div>
         </header>
         {children}
+        <Analytics />
       </body>
     </html>
   );
