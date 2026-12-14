@@ -38,8 +38,13 @@ export default function HomePage() {
     setCreating(true);
     try {
       const res = await fetch("/api/rooms", { method: "POST" });
-      if (!res.ok) throw new Error("Failed to create room");
-      const data = (await res.json()) as { id: string };
+      const data = (await res.json().catch(() => ({}))) as {
+        id?: string;
+        error?: string;
+      };
+      if (!res.ok || !data.id) {
+        throw new Error(data.error || "Failed to create room");
+      }
       router.push(`/room/${data.id}`);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not create room");

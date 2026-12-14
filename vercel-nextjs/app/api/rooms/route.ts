@@ -20,15 +20,31 @@ function generateRoomId(): string {
 }
 
 export async function POST() {
-  let id = generateRoomId();
-  while (await redis.exists(roomKey(id))) {
-    id = generateRoomId();
+  const restUrl = process.env.UPSTASH_REDIS_REST_URL || "";
+  if (!restUrl.startsWith("https://") || !process.env.UPSTASH_REDIS_REST_TOKEN) {
+    return NextResponse.json(
+      {
+        error:
+          "Upstash Redis is misconfigured. Set UPSTASH_REDIS_REST_URL (https://...upstash.io) and UPSTASH_REDIS_REST_TOKEN from Upstash's REST API tab.",
+      },
+      { status: 500 }
+    );
   }
 
-  const state = newGame(1);
-  await redis.set(roomKey(id), state, { ex: ROOM_IDLE_SECONDS });
-  await touchRoom(id);
-  await redis.sadd(ACTIVE_ROOMS_KEY, id);
+  try {
+    let id = generateRoomId();
+    while (await redis.exists(roomKey(id))) {
+      id = generateRoomId();
+    }
 
-  return NextResponse.json({ id }, { status: 201 });
+    const state = newGame(1);
+    await redis.set(roomKey(id), state, { ex: ROOM_IDLE_SECONDS });
+    await touchRoom(id);
+    await redis.sadd(ACTIVE_ROOMS_KEY, id);
+
+    return NextResponse.json({ id }, { status: 201 });
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : "Redis connection failed";
+    return NextResponse.json({ error: msg }, { status: 500 });
+  }
 }
